@@ -14,12 +14,17 @@ public class Darivatelj {
     @Column(name = "userid")
     private Long userId;
 
+    @MapsId
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "userid")
+    private Korisnik korisnik;
+
     @Convert(converter = KrvnaGrupaConverter.class)
     @Column(name = "bloodtype")
     private KrvnaGrupa krvnaGrupa;
 
-    @Column(name = "noshowcount")
-    private Short brojNedolazaka;
+    @Column(name = "noshowcount", nullable = false)
+    private Short brojNedolazaka = 0;
 
     @Column(name = "blockeduntil")
     private OffsetDateTime blokiranDo;
@@ -44,6 +49,11 @@ public class Darivatelj {
 
     protected Darivatelj(){} // JPA required konstruktor
 
+    public Darivatelj(Korisnik korisnik) {
+        this.korisnik = korisnik;
+        this.brojNedolazaka = 0;
+    }
+
     @PrePersist
     @PreUpdate
     private void provjeriConstraints(){
@@ -52,11 +62,12 @@ public class Darivatelj {
         }
     }
 
-    public Darivatelj(Long userId, KrvnaGrupa krvnaGrupa, Short brojNedolazaka, OffsetDateTime blokiranDo) {
+    public Darivatelj(Long userId, KrvnaGrupa krvnaGrupa, Short brojNedolazaka, OffsetDateTime blokiranDo, Korisnik korisnik) {
         this.userId = userId;
         this.krvnaGrupa = krvnaGrupa;
         this.brojNedolazaka = brojNedolazaka;
         this.blokiranDo = blokiranDo;
+        this.korisnik = korisnik;
     }
 
     public Long getUserId() {
@@ -73,5 +84,9 @@ public class Darivatelj {
 
     public OffsetDateTime getBlokiranDo() {
         return blokiranDo;
+    }
+
+    public Korisnik getKorisnik() {
+        return korisnik;
     }
 }

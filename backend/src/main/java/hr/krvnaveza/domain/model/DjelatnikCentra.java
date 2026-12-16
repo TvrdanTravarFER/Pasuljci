@@ -10,15 +10,35 @@ public class DjelatnikCentra {
     @Column(name = "userid")
     private Long userId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "centerid")
-    private Centar centar;
+    @MapsId
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "userid")
+    private Korisnik korisnik;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "centerid", nullable = false)
+    private Centar centar;
 
     protected DjelatnikCentra(){} // JPA required konstruktor
 
-    public DjelatnikCentra(long userId, Centar centar) {
-        this.userId = userId;
+    public DjelatnikCentra(Korisnik korisnik, Centar centar) {
+        this.korisnik = korisnik;
+        this.centar = centar;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public Korisnik getKorisnik() {
+        return korisnik;
+    }
+
+    public Centar getCentar() {
+        return centar;
+    }
+
+    public void promijeniCentar(Centar centar) {
         this.centar = centar;
     }
 }
