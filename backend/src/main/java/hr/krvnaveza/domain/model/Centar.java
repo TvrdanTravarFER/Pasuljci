@@ -25,8 +25,14 @@ public class Centar {
 
     protected Centar(){} // JPA required konstruktor
 
-    public Centar(int centerId, String naziv, String adresa, double latitude, double longitude) {
-        this.centerId = centerId;
+    public Centar(String naziv, String adresa, double latitude, double longitude) {
+        this.naziv = naziv;
+        this.adresa = adresa;
+        this.latitude = latitude;
+        this.longitude = longitude;
+    }
+
+    public void azurirajPodatke(String naziv, String adresa, double latitude, double longitude){
         this.naziv = naziv;
         this.adresa = adresa;
         this.latitude = latitude;

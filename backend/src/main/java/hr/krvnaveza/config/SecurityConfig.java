@@ -51,6 +51,8 @@ public class SecurityConfig {
                                 .requestMatchers("/api/doze", "/api/doze/**").hasRole("STAFF")
                                 // STAFF obrada dolaska
                                 .requestMatchers("/api/dolasci/**").hasRole("STAFF")
+                                // DONOR podnosenje zahtjeva
+                                .requestMatchers(HttpMethod.POST, "/api/zahtjevi-za-ulogu").hasRole("DONOR")
                                 .anyRequest().denyAll()
                 ).oauth2ResourceServer(oauth2 ->
                         oauth2.jwt(jwt ->
