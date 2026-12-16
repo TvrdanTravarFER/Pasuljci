@@ -38,7 +38,7 @@ public class Darivatelj {
     @Column(name = "NotifyEmail")
     private boolean obavijestiEmail;
 
-    @Column(name = "MaxNotifyDistanceSMS")
+    @Column(name = "MaxNotifyDistanceKm", nullable = false)
     private short maksimalnaUdaljenostKm = 25;
 
     @Column(name = "HomeLat")

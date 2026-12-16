@@ -3,7 +3,7 @@ package hr.krvnaveza.domain.model;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "organizator")
+@Table(name = "organizer")
 public class Organizator {
 
     @Id

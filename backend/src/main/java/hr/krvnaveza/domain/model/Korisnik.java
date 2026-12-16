@@ -3,6 +3,8 @@ package hr.krvnaveza.domain.model;
 import hr.krvnaveza.domain.enums.Spol;
 import hr.krvnaveza.domain.enums.Uloga;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 
@@ -34,7 +36,8 @@ public class Korisnik {
     private LocalDate datumRodenja;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "sex", columnDefinition = "char(1)")
+    @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(name = "sex", length = 1)
     private Spol spol;
 
     @Column(name="residence")
@@ -88,6 +91,9 @@ public class Korisnik {
         this.uloga = uloga;
     }
 
+    public Long getUserId() {
+        return userId;
+    }
     public String getEmail() {
         return email;
     }

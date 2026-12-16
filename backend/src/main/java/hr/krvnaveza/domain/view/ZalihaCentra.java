@@ -9,12 +9,17 @@ import org.hibernate.annotations.Immutable;
 
 @Entity
 @Table(name = "CenterBloodStock")
-@IdClass(ZalihaCentra.class)
+@IdClass(ZalihaCentraId.class)
 @Immutable
 public class ZalihaCentra {
-    @Convert(converter = KrvnaGrupaConverter.class)
-    @Column(name = "BloodType")
-    private KrvnaGrupa kGrupa;
+    @Id
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "centerid")
+    private Centar centar;
+
+    @Id
+    @Column(name = "BloodType", length = 3)
+    private String krvnaGrupa;
 
     @Column(name = "quantity")
     private int brojDoza;
@@ -26,11 +31,6 @@ public class ZalihaCentra {
     @Column(name = "StockLevel")
     private StatusZalihe razina;
 
-    @Id
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "centerid")
-    private Centar centar;
-
     @Column(name="LowThreshold")
     private int niskiPrag;
 
@@ -40,9 +40,35 @@ public class ZalihaCentra {
     protected ZalihaCentra(){}
 
     public ZalihaCentra(KrvnaGrupa kGrupa, Centar centar) {
-        this.kGrupa = kGrupa;
+        this.krvnaGrupa = new KrvnaGrupaConverter().convertToDatabaseColumn(kGrupa);
         this.centar = centar;
     }
 
+    public Centar getCentar() {
+        return centar;
+    }
 
+    public KrvnaGrupa getKrvnaGrupa() {
+        return new KrvnaGrupaConverter().convertToEntityAttribute(krvnaGrupa);
+    }
+
+    public int getBrojDoza() {
+        return brojDoza;
+    }
+
+    public int getUkupnoMl() {
+        return ukupnoMl;
+    }
+
+    public StatusZalihe getRazina() {
+        return razina;
+    }
+
+    public int getNiskiPrag() {
+        return niskiPrag;
+    }
+
+    public int getKriticniPrag() {
+        return kriticniPrag;
+    }
 }

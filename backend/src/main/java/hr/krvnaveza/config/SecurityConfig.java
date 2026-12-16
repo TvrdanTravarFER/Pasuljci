@@ -1,26 +1,60 @@
 package hr.krvnaveza.config;
 
+import hr.krvnaveza.security.GoogleJwtAuthenticationConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
+
+    private final GoogleJwtAuthenticationConverter authenticationConverter;
+
+    public SecurityConfig(GoogleJwtAuthenticationConverter authenticationConverter){
+        this.authenticationConverter = authenticationConverter;
+    }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
-        http.authorizeHttpRequests(auth -> auth.requestMatchers(
-                HttpMethod.GET,
-                "/api/doze",
-                "/api/doze/*",
-                "/api/rezervacije",
-                "/api/rezervacije/*",
-                "/api/centri",
-                "/api/centri/*"
-        ).permitAll()
-                .anyRequest().authenticated());
+        http.csrf(AbstractHttpConfigurer::disable)
+                .cors(Customizer.withDefaults())
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth ->
+                        // api endpoint
+                        auth.requestMatchers(
+                                HttpMethod.GET,
+                                "/api/centri",
+                                "/api/centri/*",
+                                "/api/akcije/javne",
+                                "/api/zalihe"
+                        ).permitAll()
+                                // prijavljeni korisnik
+                                .requestMatchers("/api/auth/me")
+                                .authenticated()
+                                // admin
+                                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                                // darivatelj
+                                .requestMatchers("/api/profil/**").hasRole("DONOR")
+                                // STAFF doze krvi
+                                .requestMatchers("/api/doze", "/api/doze/**").hasRole("STAFF")
+                                // STAFF obrada dolaska
+                                .requestMatchers("/api/dolasci/**").hasRole("STAFF")
+                                .anyRequest().denyAll()
+                ).oauth2ResourceServer(oauth2 ->
+                        oauth2.jwt(jwt ->
+                                jwt.jwtAuthenticationConverter(authenticationConverter)));
 
         return http.build();
     }
