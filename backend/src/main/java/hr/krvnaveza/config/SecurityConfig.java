@@ -46,7 +46,7 @@ public class SecurityConfig {
                                 // admin
                                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                                 // darivatelj
-                                .requestMatchers("/api/profil/**").hasRole("DONOR")
+                                .requestMatchers("/api/profil","/api/profil/**").hasRole("DONOR")
                                 // STAFF doze krvi
                                 .requestMatchers("/api/doze", "/api/doze/**").hasRole("STAFF")
                                 // STAFF obrada dolaska
