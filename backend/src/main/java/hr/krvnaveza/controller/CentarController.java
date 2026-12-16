@@ -27,7 +27,9 @@ public class CentarController {
                 centar -> new CentarResponse(
                         centar.getCenterId(),
                         centar.getNaziv(),
-                        centar.getAdresa()
+                        centar.getAdresa(),
+                        centar.getLatitude(),
+                        centar.getLongitude()
                 )
         ).toList();
     }
@@ -35,7 +37,7 @@ public class CentarController {
     // GET /api/centri/{id}
     @GetMapping("/{id}")
     public ResponseEntity<CentarResponse> dohvatiCentar(@PathVariable int id){
-        var optCentar = repository.findById((long) id);
+        var optCentar = repository.findById(id);
 
         if (optCentar.isEmpty())
             return ResponseEntity.notFound().build();
@@ -45,7 +47,9 @@ public class CentarController {
         CentarResponse res = new CentarResponse(
                 centar.getCenterId(),
                 centar.getNaziv(),
-                centar.getAdresa()
+                centar.getAdresa(),
+                centar.getLatitude(),
+                centar.getLongitude()
         );
 
         return ResponseEntity.ok(res);
@@ -54,7 +58,7 @@ public class CentarController {
     // GET /api/centri/{id}/termini
     @GetMapping("/{id}/termini")
     public List<TerminResponse> dohvatiTermine(@PathVariable int id){
-        return rezervacijaRepository.findByCentar(id).stream().map(
+        return rezervacijaRepository.findByCentar_CenterId(id).stream().map(
                 rezervacija -> new TerminResponse(
                         rezervacija.getPocetak(),
                         rezervacija.getKraj(),

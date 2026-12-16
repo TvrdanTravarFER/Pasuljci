@@ -6,17 +6,26 @@ import hr.krvnaveza.domain.model.*;
 import hr.krvnaveza.domain.view.ZalihaCentra;
 import hr.krvnaveza.repository.DozaKrviRepository;
 import hr.krvnaveza.repository.ZalihaRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+@Service
+@Transactional
 public class EvidencijaDozaService {
 
-    private DozaKrviRepository dozaKrviRepository;
-    private ZalihaRepository zalihaRepository;
+    private final DozaKrviRepository dozaKrviRepository;
+    private final ZalihaRepository zalihaRepository;
+
+    public EvidencijaDozaService(DozaKrviRepository dozaKrviRepository, ZalihaRepository zalihaRepository) {
+        this.dozaKrviRepository = dozaKrviRepository;
+        this.zalihaRepository = zalihaRepository;
+    }
 
     public DozaKrvi evidentirajDozu(Long idRezervacije, String barkod){
 

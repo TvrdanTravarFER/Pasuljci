@@ -3,6 +3,7 @@ package hr.krvnaveza.domain.model;
 import jakarta.persistence.*;
 import org.hibernate.annotations.ManyToAny;
 
+import java.time.OffsetDateTime;
 import java.util.Date;
 
 import static java.sql.Types.NULL;
@@ -12,11 +13,12 @@ import static java.sql.Types.NULL;
 public class OdgodaDarivanja {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "DefferalID")
     private long odgodaId;
 
     @Column(name = "Until")
-    private Date vrijediDo;
+    private OffsetDateTime vrijediDo;
 
     @Column(name = "Reason")
     private String razlog;
@@ -42,13 +44,15 @@ public class OdgodaDarivanja {
     @PrePersist
     @PreUpdate
     private void provjeriConstraints(){
-        if ((!trajna && vrijediDo.equals(new Date(NULL))) || (trajna && !vrijediDo.equals(new Date(NULL)))){
+        if ((!trajna && vrijediDo == null) || (trajna && vrijediDo != null)){
             throw new IllegalStateException("Trajna odgoda treba NULL vrijediDo element");
+        }
+        if (razlog == null || razlog.isBlank()){
+            throw new IllegalStateException("Razlog odgode je obavezan.");
         }
     }
 
-    public OdgodaDarivanja(long odgodaId, Date vrijediDo, String razlog, boolean trajna, Darivatelj darivatelj, Rezervacija rezervacija, DjelatnikCentra djelatnikCentra) {
-        this.odgodaId = odgodaId;
+    public OdgodaDarivanja(OffsetDateTime vrijediDo, String razlog, boolean trajna, Darivatelj darivatelj, Rezervacija rezervacija, DjelatnikCentra djelatnikCentra) {
         this.trajna = trajna;
         this.razlog = razlog;
         this.vrijediDo = vrijediDo;

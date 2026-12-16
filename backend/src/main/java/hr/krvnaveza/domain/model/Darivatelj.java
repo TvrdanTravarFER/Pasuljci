@@ -24,6 +24,24 @@ public class Darivatelj {
     @Column(name = "blockeduntil")
     private OffsetDateTime blokiranDo;
 
+    @Column(name = "BloodTypeVerified")
+    private boolean krvnaGrupaPotvrdena;
+
+    @Column(name = "NotifySMS")
+    private boolean obavijestiSMS;
+
+    @Column(name = "NotifyEmail")
+    private boolean obavijestiEmail;
+
+    @Column(name = "MaxNotifyDistanceSMS")
+    private short maksimalnaUdaljenostKm = 25;
+
+    @Column(name = "HomeLat")
+    private Double latitude;
+
+    @Column(name = "HomeLng")
+    private Double longitude;
+
     protected Darivatelj(){} // JPA required konstruktor
 
     @PrePersist

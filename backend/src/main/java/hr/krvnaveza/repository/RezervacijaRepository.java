@@ -9,5 +9,5 @@ import java.util.UUID;
 
 public interface RezervacijaRepository extends JpaRepository<Rezervacija, Long> {
     Optional<Rezervacija> findByQrToken(UUID token);
-    List<Rezervacija> findByCentar(int centerId);
+    List<Rezervacija> findByCentar_CenterId(int centerId);
 }

@@ -17,12 +17,20 @@ public class Centar {
     @Column(name="address", nullable = false)
     private String adresa;
 
+    @Column(name="lat", nullable = false)
+    private double latitude;
+
+    @Column(name="lng",nullable = false)
+    private double longitude;
+
     protected Centar(){} // JPA required konstruktor
 
-    public Centar(int centerId, String naziv, String adresa) {
+    public Centar(int centerId, String naziv, String adresa, double latitude, double longitude) {
         this.centerId = centerId;
         this.naziv = naziv;
         this.adresa = adresa;
+        this.latitude = latitude;
+        this.longitude = longitude;
     }
 
     public int getCenterId() {
@@ -35,5 +43,13 @@ public class Centar {
 
     public String getAdresa() {
         return adresa;
+    }
+
+    public double getLatitude() {
+        return latitude;
+    }
+
+    public double getLongitude() {
+        return longitude;
     }
 }

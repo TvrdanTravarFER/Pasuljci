@@ -6,14 +6,22 @@ import hr.krvnaveza.domain.model.Darivatelj;
 import hr.krvnaveza.domain.model.Rezervacija;
 import hr.krvnaveza.domain.model.TerenskaAkcija;
 import hr.krvnaveza.repository.RezervacijaRepository;
+import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
+@Service
+@Transactional
 public class ObradaDolaskaService {
 
-    private RezervacijaRepository rezervacijaRepository;
+    private final RezervacijaRepository rezervacijaRepository;
+
+    public ObradaDolaskaService(RezervacijaRepository rezervacijaRepository) {
+        this.rezervacijaRepository = rezervacijaRepository;
+    }
 
     public Rezervacija obradiQR(UUID token){
 
