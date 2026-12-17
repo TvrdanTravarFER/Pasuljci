@@ -21,13 +21,17 @@ public class AdminService {
     private final DjelatnikCentraRepository djelatnikCentraRepository;
     private final OrganizatorRepository organizatorRepository;
     private final CentarRepository centarRepository;
+    private final KonstantaRepository konstantaRepository;
+    private final KonstantaService konstantaService;
 
-    public AdminService(KorisnikRepository korisnikRepository, ZahtjevZaUloguRepository zahtjevZaUloguRepository, DjelatnikCentraRepository djelatnikCentraRepository, OrganizatorRepository organizatorRepository, CentarRepository centarRepository, KorisnikService korisnikService) {
+    public AdminService(KorisnikRepository korisnikRepository, ZahtjevZaUloguRepository zahtjevZaUloguRepository, DjelatnikCentraRepository djelatnikCentraRepository, OrganizatorRepository organizatorRepository, CentarRepository centarRepository, KorisnikService korisnikService, KonstantaRepository konstantaRepository, KonstantaService konstantaService) {
         this.korisnikRepository = korisnikRepository;
         this.zahtjevZaUloguRepository = zahtjevZaUloguRepository;
         this.djelatnikCentraRepository = djelatnikCentraRepository;
         this.organizatorRepository = organizatorRepository;
         this.centarRepository = centarRepository;
+        this.konstantaRepository = konstantaRepository;
+        this.konstantaService = konstantaService;
     }
 
     private KorisnikResponse mapirajKorisnika(Korisnik korisnik) {
@@ -224,6 +228,33 @@ public class AdminService {
         );
 
         return mapirajCentar(centar);
+    }
+
+    private void postaviKonstantu(String key, Integer val){
+        if(val==null || val <= 0){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vrijednost mora biti pozitivna: "+key);
+        }
+        Konstanta konstanta = konstantaRepository.findById(key).orElseThrow(() ->
+                new IllegalStateException("Nedostaje konstanta: "+key));
+        konstanta.setVal(String.valueOf(val));
+    }
+
+    @Transactional
+    public PravilaPodobnostiDto dohvatiPravilaPodobnosti(){
+        return new PravilaPodobnostiDto(
+                konstantaService.dohvatiInt("MIN_INTERVAL_DAYS_MALE"),
+                konstantaService.dohvatiInt("MIN_INTERVAL_DAYS_FEMALE"),
+                konstantaService.dohvatiInt("MAX_DONATIONS_PER_YEAR_MALE"),
+                konstantaService.dohvatiInt("MAX_DONATIONS_PER_YEAR_FEMALE")
+        );
+    }
+
+    public PravilaPodobnostiDto azurirajPravilaPodobnosti(PravilaPodobnostiDto req){
+        postaviKonstantu("MIN_INTERVAL_DAYS_MALE", req.minRazmakMuskarci());
+        postaviKonstantu("MIN_INTERVAL_DAYS_FEMALE", req.minRazmakZene());
+        postaviKonstantu("MAX_DONATIONS_PER_YEAR_MALE", req.maxDarivanjeMuskarci());
+        postaviKonstantu("MAX_DONATIONS_PER_YEAR_FEMALE", req.maxDarivanjeZene());
+        return dohvatiPravilaPodobnosti();
     }
 
 

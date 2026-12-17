@@ -60,4 +60,16 @@ public class OdgodaDarivanja {
         this.rezervacija = rezervacija;
         this.djelatnikCentra = djelatnikCentra;
     }
+
+    public boolean isTrajna() {
+        return trajna;
+    }
+
+    public OffsetDateTime getVrijediDo() {
+        return vrijediDo;
+    }
+
+    public Darivatelj getDarivatelj() {
+        return darivatelj;
+    }
 }

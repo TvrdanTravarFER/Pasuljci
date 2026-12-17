@@ -3,6 +3,7 @@ package hr.krvnaveza.controller;
 import hr.krvnaveza.application.service.AdminService;
 import hr.krvnaveza.domain.dto.*;
 import hr.krvnaveza.security.PrijavljeniKorisnik;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -61,5 +62,15 @@ public class AdminController {
     @PutMapping("/centri/{id}")
     public CentarResponse azurirajCentar(@PathVariable Integer id, @RequestBody CentarRequest req){
         return adminService.azurirajCentar(id, req);
+    }
+
+    @GetMapping("/pravila-podobnosti")
+    public PravilaPodobnostiDto dohvatiPravilaPodobnosti() {
+        return adminService.dohvatiPravilaPodobnosti();
+    }
+
+    @PutMapping("/pravila-podobnosti")
+    public PravilaPodobnostiDto azurirajPravilaPodobnosti(@Valid @RequestBody PravilaPodobnostiDto req) {
+        return adminService.azurirajPravilaPodobnosti(req);
     }
 }
