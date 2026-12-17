@@ -38,7 +38,8 @@ public class SecurityConfig {
                                 "/api/centri",
                                 "/api/centri/*",
                                 "/api/akcije/javne",
-                                "/api/zalihe"
+                                "/api/zalihe",
+                                "/api/centri/*/radno-vrijeme"
                         ).permitAll()
                                 // prijavljeni korisnik
                                 .requestMatchers("/api/auth/me")
