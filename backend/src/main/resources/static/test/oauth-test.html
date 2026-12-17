@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <title>OAuth2 test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 700px; margin: 2rem auto; padding: 0 1rem; }
+    input { width: 100%; box-sizing: border-box; padding: .4rem; }
+    pre { background: #eee; color: #111; padding: 1rem; white-space: pre-wrap; word-break: break-all; }
+    button { margin: .5rem .5rem 0 0; }
+  </style>
+</head>
+<body>
+  <h1>OAuth2 test (samo za razvoj)</h1>
+  <label>Google Client ID (isti kao GOOGLE_CLIENT_ID na backendu)
+    <input id="clientId">
+  </label>
+  <button id="init">Prikaži Google prijavu</button>
+  <div id="google"></div>
+
+  <button id="me">GET /api/auth/me</button>
+  <button id="noToken">Test bez tokena (očekuje 401)</button>
+  <button id="copy">Kopiraj token</button>
+  <pre id="out">Nisi prijavljen.</pre>
+
+  <script src="https://accounts.google.com/gsi/client" async></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const show = text => { $("out").textContent = text; };
+    let token = null; // samo u memoriji, nestaje osvježavanjem stranice
+
+    try { $("clientId").value = localStorage.getItem("clientId") || ""; } catch {}
+
+    async function callMe(withToken) {
+      try {
+        const res = await fetch("/api/auth/me", {
+          headers: withToken ? { Authorization: "Bearer " + token } : {}
+        });
+        const body = await res.text();
+        // Spring razlog odbijanja tokena šalje u zaglavlju WWW-Authenticate
+        show(`HTTP ${res.status}\n${res.headers.get("WWW-Authenticate") || ""}\n${body}`);
+      } catch (e) {
+        show("Greška: " + e.message);
+      }
+    }
+
+    $("init").onclick = () => {
+      const clientId = $("clientId").value.trim();
+      if (!clientId) return show("Upiši Client ID.");
+      if (!window.google) return show("Google skripta se još nije učitala, probaj ponovno.");
+      try { localStorage.setItem("clientId", clientId); } catch {}
+      google.accounts.id.initialize({
+        client_id: clientId,
+        callback: response => { token = response.credential; callMe(true); }
+      });
+      google.accounts.id.renderButton($("google"), { theme: "outline", size: "large" });
+    };
+
+    $("me").onclick = () => token ? callMe(true) : show("Prvo se prijavi.");
+    $("noToken").onclick = () => callMe(false);
+    $("copy").onclick = async () => {
+      if (!token) return show("Prvo se prijavi.");
+      await navigator.clipboard.writeText(token);
+      show("Token kopiran (vrijedi oko sat vremena). Ne šalji ga nikome.");
+    };
+  </script>
+</body>
+</html>
